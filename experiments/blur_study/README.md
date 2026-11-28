@@ -130,4 +130,4 @@ For evaluation, `eval/motion_blur.py` takes two options:
 
 On captured blur, `python eval/exblur.py compare` lists `variable_random_width − variable` and `ramped_random_width − variable_random_width` first.
 
-**Earlier names.** The 2026-11-27 run, in `outputs/randomized-blur-width2to10/20261127T185344Z`, called these recipes `width2to10_a` (now `variable_random_width`) and `width2to10_b` (now `ramped_random_width`). The current `schedule.json` reproduces that run's blur counts and widths exactly. Its ExBlur results keep the old names. To compare them, pass, for example, `--results <run>/exblur_pilots <run>/exblur --pair width2to10_a:variable`.
+**Earlier names.** The 2026-11-27 run, now in `outputs/pilot_450/04_random_width_recipes` (see `outputs/pilot_450/README.md` for the whole 450-recording pilot), called these recipes `width2to10_a` (now `variable_random_width`) and `width2to10_b` (now `ramped_random_width`). The current `schedule.json` reproduces that run's blur counts and widths exactly. Its ExBlur results keep the old names. To compare them, pass, for example, `--results <run>/exblur_pilots <run>/exblur --pair width2to10_a:variable`.

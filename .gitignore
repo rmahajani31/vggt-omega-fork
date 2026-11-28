@@ -51,3 +51,6 @@ debug-motion-blur/
 !/experiments/blur_study/schedule.json
 !/eval/frames/source_val.json
 !/experiments/blur_study/dataset_prep/uco3d_shard_index.json
+
+# Training run logs, TensorBoard events and checkpoints
+training/logs/

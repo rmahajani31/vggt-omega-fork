@@ -112,3 +112,48 @@ values are excluded from means and an entirely unavailable mean is null.
 In `coverage_metrics.json`, the top-level splits and `per_scene` contain full
 scores. The `clean_only` and `blurred_only` sections each contain the same
 splits and their own `per_scene` scores.
+
+## Captured motion blur on ExBlur
+
+`eval/exblur.py` repeats the coverage sweep with real long exposures instead of
+synthetic blur. Download the eight scene folders (`bench`, `camellia`, `dragon`,
+`jars`, `jars2`, `postbox`, `stone_lantern`, `sunflowers`) of the real
+**exblur_release** from the [ExBluRF authors](https://github.com/taekkii/ExBluRF#exblur-dataset)
+into `data/exblur/`. Each scene needs `images/`, `images_sharp/`,
+`poses_bounds.npy` and `test.txt`. The subframe sequences are not used.
+
+```bash
+python eval/exblur.py prepare                       # views.json + input-check.jpg
+python eval/exblur.py run --smoke --model original  # bench, 6 passes
+python eval/exblur.py run                           # original + every blur-study recipe
+python eval/exblur.py compare                       # comparisons.csv
+```
+
+`prepare` freezes ten evenly spaced viewpoints per scene, skipping the authors'
+sharp holdout views. It records both images' SHA-256 and the released reference
+pose of each viewpoint. Check `input-check.jpg` for swapped or mismatched folders.
+Every input starts with ten sharp images. Each step swaps one more view for its
+captured blurry exposure, up to 5/10, keeping view 0 sharp. Each scene uses nine
+nested replacement orders, so each model needs 8 × (1 + 9 × 5) = 368 passes.
+Scores are pose AUC@3 and AUC@30 against the released poses, for all 45 pairs and
+for sharp–sharp (`clean_clean`), sharp–blurry (`mixed_pair`) and blurry–blurry
+(`blur_blur`) pairs. ExBlur has no depth target.
+
+`run` takes repeatable `--model NAME` or `--model NAME=PATH`. A bare name means
+`checkpoint/blur_study/NAME.pt`, and `original` is the reproduction checkpoint.
+Results go to `outputs/blur_study/exblur/` unless `--output-dir` is set. Each
+model's rows are stored in `mixed/<model>.csv` and its weights' SHA-256 in
+`checkpoints.json`. A later `run` into the same directory adds models and skips
+those already scored. `--overwrite` rescores them. Each run rebuilds
+`mixed_per_scene.csv` and `mixed_summary.csv` over all stored models. The summary
+averages placements within each scene, then weights scenes equally. It also lists
+each model's change from its own sharp baseline and from `original` and `clean`.
+
+`compare` writes recipe-minus-reference deltas per blur count and for the mean of
+counts 1–5. Each delta has a 95% paired-scene bootstrap interval and the number of
+scenes where the recipe scores higher. By default it compares the random-width
+recipes with their controls, then every model with `original` and `clean`. Use
+`--pair RECIPE:REFERENCE` to choose pairs. `--results DIR DIR ...` combines
+directories with identical `views.json`, for example models scored on another
+machine. `--exclude-scenes stone_lantern` drops that scene, whose released poses
+score near zero for every model even with ten sharp inputs.

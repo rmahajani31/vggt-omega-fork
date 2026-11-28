@@ -92,6 +92,8 @@ bash eval/run_study_eval.sh     # original + 4 recipes x {source_val, sintel, et
 # -> outputs/blur_study/summary/{source_val,sintel,eth3d}.{md,csv}
 ```
 
+To score the models on captured blur, stage the real ExBlur release in `data/exblur/` and run `python eval/exblur.py run`. It covers the original checkpoint and every recipe, and `--model NAME` limits it to particular ones. Then run `python eval/exblur.py compare`. Results go to `outputs/blur_study/exblur/`. See [eval/README.md](../../eval/README.md#captured-motion-blur-on-exblur) for the protocol and output columns.
+
 ## 5. Save and inspect a Linux run
 
 Each recipe writes its console output to `training/logs/blur_study_<recipe>/stdout.log`, its training log to `logs/log.txt` inside that directory, its TensorBoard events to `tensorboard/`, and its weights and optimizer checkpoint to `checkpoints/`. The training wrapper opens a fresh `stdout.log` on each invocation. The evaluation wrapper replaces each selected model and cohort's results directory. To retain a run, archive its outputs before starting another run in the same directories.
@@ -126,4 +128,6 @@ For evaluation, `eval/motion_blur.py` takes two options:
 - `--blur-px` sets a single width at the 846 px reference, for example 16.92 / 33.84 / 50.76 / 67.68 / 84.6 for 2 / 4 / 6 / 8 / 10%.
 - `--mixed-severity` sets the `mixed_uniform` condition. Each blurred frame gets its own uniform 2–10% width, seeded by frame name.
 
-**Earlier names.** The 2026-11-27 run, in `outputs/randomized-blur-width2to10/20261127T185344Z`, called these recipes `width2to10_a` (now `variable_random_width`) and `width2to10_b` (now `ramped_random_width`). The current `schedule.json` reproduces that run's blur counts and widths exactly.
+On captured blur, `python eval/exblur.py compare` lists `variable_random_width − variable` and `ramped_random_width − variable_random_width` first.
+
+**Earlier names.** The 2026-11-27 run, in `outputs/randomized-blur-width2to10/20261127T185344Z`, called these recipes `width2to10_a` (now `variable_random_width`) and `width2to10_b` (now `ramped_random_width`). The current `schedule.json` reproduces that run's blur counts and widths exactly. Its ExBlur results keep the old names. To compare them, pass, for example, `--results <run>/exblur_pilots <run>/exblur --pair width2to10_a:variable`.
